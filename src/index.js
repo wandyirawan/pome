@@ -53,6 +53,10 @@ function layout(content, title = "Pomegranate") {
             border: 1px solid #dee2e6;
             border-radius: 4px;
         }
+        .auth-form {
+            max-width: 400px;
+            margin: 2rem auto;
+        }
     </style>
 </head>
 <body>
@@ -73,17 +77,117 @@ const app = new Elysia()
                 View Content
             </button>
             <a href="/login" class="button secondary">Login</a>
+            <a href="/register" class="button contrast">Register</a>
         </section>
-        <div id="content"></div>
-        <section x-data="{ show: false }" x-cloak>
-            <button @click="show = !show" class="secondary">Toggle Info</button>
-            <div x-show="show" x-transition>
-                <p>This is Alpine.js interactive content!</p>
-            </div>
-        </section>`;
+        <div id="content"></div>`;
     return new Response(layout(content), {
         headers: { "Content-Type": "text/html" },
     });
+  })
+  .get("/login", () => {
+    const content = `
+        <section class="auth-form">
+            <h2>Login</h2>
+            <form x-data="{ email: '', password: '', loading: false, error: '' }"
+                  @submit.prevent="loading = true; error = ''; 
+                             fetch('/api/auth/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email, password}) })
+                             .then(r => r.json()).then(data => { 
+                                if(data.access_token) { 
+                                    localStorage.setItem('token', data.access_token); 
+                                    window.location.href = '/dashboard'; 
+                                } else { error = data.error || 'Login failed'; } 
+                             })
+                             .catch(e => error = 'Network error')
+                             .finally(() => loading = false)">
+                <label for="email">Email</label>
+                <input type="email" id="email" x-model="email" required>
+                
+                <label for="password">Password</label>
+                <input type="password" id="password" x-model="password" required>
+                
+                <button type="submit" :disabled="loading" x-text="loading ? 'Logging in...' : 'Login'"></button>
+                
+                <p x-show="error" x-text="error" style="color: red;"></p>
+                <p>Don't have an account? <a href="/register">Register</a></p>
+            </form>
+        </section>`;
+    return new Response(layout(content, "Login - Pomegranate"), {
+        headers: { "Content-Type": "text/html" },
+    });
+  })
+  .get("/register", () => {
+    const content = `
+        <section class="auth-form">
+            <h2>Register</h2>
+            <form x-data="{ email: '', password: '', name: '', loading: false, error: '' }"
+                  @submit.prevent="loading = true; error = ''; 
+                             fetch('/api/auth/register', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email, password, name}) })
+                             .then(r => r.json()).then(data => { 
+                                if(data.access_token) { 
+                                    localStorage.setItem('token', data.access_token); 
+                                    window.location.href = '/dashboard'; 
+                                } else { error = data.error || 'Registration failed'; } 
+                             })
+                             .catch(e => error = 'Network error')
+                             .finally(() => loading = false)">
+                <label for="name">Name (optional)</label>
+                <input type="text" id="name" x-model="name">
+                
+                <label for="email">Email</label>
+                <input type="email" id="email" x-model="email" required>
+                
+                <label for="password">Password</label>
+                <input type="password" id="password" x-model="password" required>
+                
+                <button type="submit" :disabled="loading" x-text="loading ? 'Registering...' : 'Register'"></button>
+                
+                <p x-show="error" x-text="error" style="color: red;"></p>
+                <p>Already have an account? <a href="/login">Login</a></p>
+            </form>
+        </section>`;
+    return new Response(layout(content, "Register - Pomegranate"), {
+        headers: { "Content-Type": "text/html" },
+    });
+  })
+  .post("/api/auth/login", async (request) => {
+    try {
+      const body = await request.json();
+      const response = await fetch(`${GRANATE_URL}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await response.json();
+      return new Response(JSON.stringify(data), {
+        status: response.status,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (error) {
+      return new Response(JSON.stringify({ error: error.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  })
+  .post("/api/auth/register", async (request) => {
+    try {
+      const body = await request.json();
+      const response = await fetch(`${GRANATE_URL}/api/v1/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await response.json();
+      return new Response(JSON.stringify(data), {
+        status: response.status,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (error) {
+      return new Response(JSON.stringify({ error: error.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
   })
   .get("/entries", async () => {
     try {
