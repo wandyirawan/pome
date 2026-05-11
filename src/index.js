@@ -1,6 +1,7 @@
 import { Elysia } from "elysia";
 
 const PORT = process.env.PORT || 4021;
+const GRANATE_URL = process.env.GRANATE_URL || "http://localhost:3000";
 
 // Layout function with HTMX + Alpine.js
 function layout(content, title = "Pomegranate") {
@@ -46,6 +47,12 @@ function layout(content, title = "Pomegranate") {
             padding: 0 1rem;
         }
         [x-cloak] { display: none; }
+        .entry-card {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+        }
     </style>
 </head>
 <body>
@@ -62,9 +69,12 @@ const app = new Elysia()
         <section class="hero">
             <h1>🍎 Pomegranate</h1>
             <p>Lightweight Headless CMS with Rust backend & Bun frontend</p>
-            <button class="button" hx-get="/entries" hx-target="body" hx-swap="innerHTML">View Content</button>
+            <button class="button" hx-get="/entries" hx-target="#content" hx-swap="innerHTML">
+                View Content
+            </button>
             <a href="/login" class="button secondary">Login</a>
         </section>
+        <div id="content"></div>
         <section x-data="{ show: false }" x-cloak>
             <button @click="show = !show" class="secondary">Toggle Info</button>
             <div x-show="show" x-transition>
@@ -74,6 +84,29 @@ const app = new Elysia()
     return new Response(layout(content), {
         headers: { "Content-Type": "text/html" },
     });
+  })
+  .get("/entries", async () => {
+    try {
+      const response = await fetch(`${GRANATE_URL}/api/v1/entries`);
+      if (!response.ok) throw new Error("Failed to fetch entries");
+      const entries = await response.json();
+      
+      const content = entries.map(entry => `
+        <div class="entry-card">
+            <h3>${entry.slug || "Untitled"}</h3>
+            <p>Status: ${entry.status || "draft"}</p>
+            <p>Created: ${new Date(entry.created_at).toLocaleDateString()}</p>
+        </div>
+      `).join("");
+      
+      return new Response(content, {
+        headers: { "Content-Type": "text/html" },
+      });
+    } catch (error) {
+      return new Response(`<p>Error loading entries: ${error.message}</p>`, {
+        headers: { "Content-Type": "text/html" },
+      });
+    }
   })
   .listen(PORT);
 
