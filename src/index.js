@@ -31,16 +31,6 @@ function layout(content, title = "Pomegranate") {
             padding: 4rem 0;
             text-align: center;
         }
-        .hero h1 {
-            font-size: 3rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-        .hero p {
-            font-size: 1.25rem;
-            color: var(--muted);
-            margin-bottom: 2rem;
-        }
         .container {
             max-width: 800px;
             margin: 0 auto;
@@ -146,6 +136,23 @@ const app = new Elysia()
             </form>
         </section>`;
     return new Response(layout(content, "Register - Pomegranate"), {
+        headers: { "Content-Type": "text/html" },
+    });
+  })
+  .get("/dashboard", () => {
+    const content = `
+        <section x-data="{ token: localStorage.getItem('token'), loggedIn: false }" x-init="loggedIn = !!token">
+            <div x-show="!loggedIn">
+                <p>You are not logged in. <a href="/login">Login</a></p>
+            </div>
+            <div x-show="loggedIn">
+                <h2>Dashboard</h2>
+                <button @click="localStorage.removeItem('token'); window.location.href = '/'" class="secondary">Logout</button>
+                <div hx-get="/entries" hx-trigger="load" hx-target="#dashboard-content"></div>
+                <div id="dashboard-content"></div>
+            </div>
+        </section>`;
+    return new Response(layout(content, "Dashboard - Pomegranate"), {
         headers: { "Content-Type": "text/html" },
     });
   })
