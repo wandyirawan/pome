@@ -2,16 +2,17 @@ import { Elysia } from "elysia";
 
 const PORT = process.env.PORT || 4021;
 
-const app = new Elysia()
-  .get("/", () => {
-    return new Response(
-      `<!DOCTYPE html>
+// Layout function with HTMX + Alpine.js
+function layout(content, title = "Pomegranate") {
+    return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pomegranate - Lightweight CMS</title>
+    <title>${title}</title>
     <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         :root {
             --primary: #4A90E2;
@@ -44,23 +45,35 @@ const app = new Elysia()
             margin: 0 auto;
             padding: 0 1rem;
         }
+        [x-cloak] { display: none; }
     </style>
 </head>
 <body>
     <main class="container">
+        ${content}
+    </main>
+</body>
+</html>`;
+}
+
+const app = new Elysia()
+  .get("/", () => {
+    const content = `
         <section class="hero">
             <h1>🍎 Pomegranate</h1>
             <p>Lightweight Headless CMS with Rust backend & Bun frontend</p>
-            <a href="/entries" class="button">View Content</a>
+            <button class="button" hx-get="/entries" hx-target="body" hx-swap="innerHTML">View Content</button>
             <a href="/login" class="button secondary">Login</a>
         </section>
-    </main>
-</body>
-</html>`,
-      {
+        <section x-data="{ show: false }" x-cloak>
+            <button @click="show = !show" class="secondary">Toggle Info</button>
+            <div x-show="show" x-transition>
+                <p>This is Alpine.js interactive content!</p>
+            </div>
+        </section>`;
+    return new Response(layout(content), {
         headers: { "Content-Type": "text/html" },
-      }
-    );
+    });
   })
   .listen(PORT);
 
