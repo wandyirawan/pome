@@ -1,18 +1,22 @@
-# Pome → Pomegranate Head
+# Pome → Pomegranate Reference Head
 
-> *From the Spanish "pome" (pomegranate) + Granate (body/CMS). Lightweight, fast, startup-vibe.*
+> *From the Spanish "pome" (pomegranate) + Granate (body/CMS). This is a **sample implementation** of a Pomegranate Head.*
 
-**Pomegranate** = **Pome** (Head/Frontend) + **Granate** (CMS API) + **Mangosteen** (Auth).
+**Pomegranate** = **Pome** (Reference Frontend) + **Granate** (CMS API) + **Mangosteen** (Auth) + **Salak** (Inventory).
+
+**Don't like Bun/HTMX?** Fork this repo and rebuild it with **React, Vue, or Next.js**. The APIs are open.
 
 A lightweight headless CMS frontend built with **Bun + Elysia + HTMX + Alpine.js + Pico CSS**.
 
 ## Philosophy
 
+- **Reference Implementation** — This is how you *can* do it. You do it your way.
 - **Lightweight** — Bun runtime (15MB), Pico CSS (no-build), minimal JS
 - **Startup vibe** — Clean, modern design with light palette (#4A90E2 primary)
 - **No SPA bloat** — HTMX for partial updates, Alpine.js for interactivity
 - **Server-Side Rendering** — Elysia renders HTML, CMS data via fetch
 - **Seamless Auth** — Proxy to Granate/Mangosteen (JWT in localStorage)
+- **Bring Your Own Frontend** — MIT License. Fork it, change it, or build from scratch.
 
 ## Stack
 
